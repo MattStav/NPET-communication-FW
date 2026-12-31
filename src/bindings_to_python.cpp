@@ -1,6 +1,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "framework/NPET_comm.h"
+#include "framework/helper_func.h"
 #include "git_tag.h"
 #include "manual_data.h"
 
@@ -14,7 +15,6 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
     m.attr("manual_text") = manual_text;
 
     // TODO: Add documentation to the function itself and all its input arguments
-    // TODO: Add a class init method that sets the FW version
     py::class_<NPETComm>(m, "npet_comm")
             .def(py::init<>())
             .def("open",
@@ -28,6 +28,35 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                     com_port: COM port number (e.g. 8 for COM8).
                     baud_rate: Baud rate of the serial connection.
                 )doc")
+            .def_static("connect",
+                        [](std::optional<int> com_port) {
+                            if (!com_port) {
+                                const std::vector<std::string> PORTS = getComPorts();
+                                if (PORTS.size() != 1) {
+                                    throw std::runtime_error("Cannot auto-detect the COM port, pass com_port");
+                                }
+                                com_port = extractComPortNumber(PORTS.front());
+                            }
+                            auto npet = std::make_unique<NPETComm>();
+                            npet->ser.openCommunication(*com_port, DEFAULT_BAUD_RATE);
+                            if (!npet->isResponsive()) {
+                                throw std::runtime_error("NPET not responding!");
+                            }
+                            npet->detectFWVer();
+                            return npet;
+                        },
+                        py::arg("com_port") = py::none(),
+                        R"doc(Create an NPET connection, check that it responds and detect its firmware version.
+
+                        Args:
+                            com_port: COM port number (e.g. 8 for COM8). Auto-detected if there is only one port.
+
+                        Returns:
+                            A connected npet_comm instance.
+
+                        Raises:
+                            RuntimeError: If the port cannot be auto-detected or opened, or the NPET does not respond.
+                        )doc")
             // .def("close", &NPETComm::closeCommunication)
             .def("is_connected", &NPETComm::isResponsive)
             .def("set_fw_ver", &NPETComm::setFWVer)

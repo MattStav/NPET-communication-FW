@@ -157,10 +157,18 @@ public:
         SPDLOG_DEBUG("NPET comm destructor called, closing communication and resetting baud rate if possible");
         // Reset to default baud rate
         if (ser.isOpen()) {
-            if (isResponsive()) {
-                (void) setBaudRate(DEFAULT_BAUD_RATE); // Ignore return value
+            try {
+                if (isResponsive()) {
+                    (void) setBaudRate(DEFAULT_BAUD_RATE);
+                }
+            } catch (const std::exception &e) {
+                SPDLOG_WARN("Couldn't reset the baud rate while closing: {}", e.what());
             }
-            ser.closeCommunication();
+            try {
+                ser.closeCommunication();
+            } catch (const std::exception &e) {
+                SPDLOG_WARN("Couldn't close the communication: {}", e.what());
+            }
         }
     } // end of destructor
 

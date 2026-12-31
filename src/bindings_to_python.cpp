@@ -21,7 +21,13 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                  [](NPETComm &self, const int COM_PORT, const int BAUD_RATE) {
                      self.ser.openCommunication(COM_PORT, BAUD_RATE);
                  },
-                 py::arg("com_port"), py::arg("baud_rate") = DEFAULT_BAUD_RATE)
+                 py::arg("com_port"), py::arg("baud_rate") = DEFAULT_BAUD_RATE,
+                 R"doc(Open serial communication with the NPET.
+
+                Args:
+                    com_port: COM port number (e.g. 8 for COM8).
+                    baud_rate: Baud rate of the serial connection.
+                )doc")
             // .def("close", &NPETComm::closeCommunication)
             .def("is_connected", &NPETComm::isResponsive)
             .def("set_fw_ver", &NPETComm::setFWVer)

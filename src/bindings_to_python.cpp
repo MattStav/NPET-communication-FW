@@ -5,7 +5,6 @@
 #include "framework/helper_func.h"
 #include "git_tag.h"
 #include "manual_data.h"
-#include "cli/meas_reader_CLI.h"
 
 namespace py = pybind11;
 
@@ -101,9 +100,14 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                      if (NUM_OF_MEAS <= 0) {
                          throw py::value_error("num_of_meas must be positive");
                      }
+                     if (save_path) {
+                         if (const std::string NAME = save_path->filename().string();
+                             NAME.empty() || NAME.find_first_of(R"(<>:"|?*)") != std::string::npos) {
+                             throw py::value_error("save_path is not a valid file path");
+                         }
+                     }
                      self.readBatchMeasurements(MeasContext{
                          .num_of_meas = NUM_OF_MEAS,
-                         // .monitor_fn = readerCliBasic,
                          .save_path = save_path,
                          .channel = toChannel(CHANNEL),
                      });

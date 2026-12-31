@@ -38,22 +38,22 @@ jobs:
       - name: Set up MSYS2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           cache: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-python
-            mingw-w64-x86_64-pybind11
-            mingw-w64-x86_64-jq
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-pybind11
+            mingw-w64-ucrt-x86_64-jq
             git
 
       - name: Install rang header
         run: |
           curl -L https://raw.githubusercontent.com/agauniyal/rang/master/include/rang.hpp \
-            -o /mingw64/include/rang.hpp
+            -o /ucrt64/include/rang.hpp
 
       - name: Setup Vcpkg
         uses: lukka/run-vcpkg@v11

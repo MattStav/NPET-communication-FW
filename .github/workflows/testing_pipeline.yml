@@ -35,33 +35,33 @@ jobs:
       - name: Set up MSYS2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           cache: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-ccache
-            mingw-w64-x86_64-cli11
-            mingw-w64-x86_64-spdlog
-            mingw-w64-x86_64-boost
-            mingw-w64-x86_64-python
-            mingw-w64-x86_64-python-pip
-            mingw-w64-x86_64-libxml2
-            mingw-w64-x86_64-libxslt
-            mingw-w64-x86_64-python-lxml
-            mingw-w64-x86_64-pybind11
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-ccache
+            mingw-w64-ucrt-x86_64-cli11
+            mingw-w64-ucrt-x86_64-spdlog
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-libxml2
+            mingw-w64-ucrt-x86_64-libxslt
+            mingw-w64-ucrt-x86_64-python-lxml
+            mingw-w64-ucrt-x86_64-pybind11
 
       - name: Install rang header
         run: |
           curl -L https://raw.githubusercontent.com/agauniyal/rang/master/include/rang.hpp \
-            -o /mingw64/include/rang.hpp
+            -o /ucrt64/include/rang.hpp
 
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ccache-${{ runner.os }}-msys2-mingw64-${{ matrix.build_type }}
+          key: ccache-${{ runner.os }}-msys2-ucrt64-${{ matrix.build_type }}
 
       - name: Configure
         run: |

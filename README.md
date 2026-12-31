@@ -38,7 +38,7 @@ configure the project, and build it successfully.
 
 ### 1. Install and Configure MSYS2
 
-#### 1. Open the MSYS2 terminal. Update the package database and core system packages via:
+#### 1. Open the MSYS2 UCRT64 terminal. Update the package database and core system packages via:
 ```
 pacman -Syu
 ```
@@ -46,19 +46,19 @@ Close and reopen the terminal, then run the update command again!
 #### 2. Install all the required MSYS2 tools with command:
 ```
 pacman -S base-devel
-mingw-w64-x86_64-toolchain
-mingw-w64-x86_64-cmake
-mingw-w64-x86_64-make
-mingw-w64-x86_64-python
-mingw-w64-x86_64-python-pip
-mingw-w64-x86_64-pybind11
-mingw-w64-x86_64-ninja
+mingw-w64-ucrt-x86_64-toolchain
+mingw-w64-ucrt-x86_64-cmake
+mingw-w64-ucrt-x86_64-make
+mingw-w64-ucrt-x86_64-python
+mingw-w64-ucrt-x86_64-python-pip
+mingw-w64-ucrt-x86_64-pybind11
+mingw-w64-ucrt-x86_64-ninja
 ```
 Use _shift + insert_ to paste the command into the MSYS2 terminal.
 #### 3. Add the MSYS2 directories to your system's PATH
 Do this via `System Properties` > `Environment Variables` > `Path`. \
 Paths to add (might differ on your device):
-- `C:\msys64\mingw64\bin`
+- `C:\msys64\ucrt64\bin`
 - `C:\msys64\usr\bin`
 #### 4. Verify the installation in a terminal
 It is necessary to open a fresh terminal window!
@@ -90,7 +90,7 @@ It is important that the configuration runs with the following args:
 
 ### 4. Build the project
 When using the IDE built-in build function,
-it is necessary to set the toolset to `msys64\mingw64`.
+it is necessary to set the toolset to `msys64\ucrt64`.
 When building from the terminal, follow these steps:
 
 1. Create a build directory `mkdir build` and navigate into it: `cd build`
@@ -108,7 +108,7 @@ When building from the terminal, follow these steps:
 __WARNING: The Python library is currently not maintained!__
 
 The library is built for the Python interpreter CMake finds during the configuration.
-When configuring from an MSYS2 MinGW terminal, this is the MSYS2 Python.
+When configuring from an MSYS2 UCRT64 terminal, this is the MSYS2 Python.
 Elsewhere (e.g. PowerShell), CMake may pick another installed Python.
 To choose the interpreter, add this arg to the configuration:
 - `-DPython3_EXECUTABLE=[path to python.exe]`

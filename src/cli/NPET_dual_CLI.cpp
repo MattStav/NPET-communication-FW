@@ -166,7 +166,7 @@ void NPETDualCLI::readBatchMeasurementsCLI() {
     // Prompt user for the display and save options
     const std::string MONITOR_STR = Cli::prompt("Measurement monitoring (0 - None, 1 - Basic, 2 - Advanced, 3 - Diff)",
                                                 "1");
-    int monitor{};
+    int monitor;
     try {
         monitor = std::stoi(MONITOR_STR);
     } catch (const std::invalid_argument &) {

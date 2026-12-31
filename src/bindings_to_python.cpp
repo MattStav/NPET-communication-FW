@@ -82,11 +82,11 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                  "Generate pulses: -1 for infinite, 0 to stop. Returns True on success.")
             .def("set_measured_data_format", &NPETComm::setMeasuredDataFormat, py::arg("data_format"),
                  "Set the measured data format: 0 = binary, 1 = ASCII. Returns True on success.")
-            .def("export_time_constant", &NPETComm::exportTimeConstantRaw, py::arg("constant") = "",
+            .def("export_time_const", &NPETComm::exportTimeConstantRaw, py::arg("constant") = "",
                  "Save a time constant string (max 28 characters) to the NPET. Returns True on success.")
-            .def("clear_time_constant", &NPETComm::clearTimeConstant,
+            .def("clear_time_const", &NPETComm::clearTimeConstant,
                  "Clear the time constant saved in the NPET. Returns True on success.")
-            .def("import_time_constant", &NPETComm::importTimeConstantRaw,
+            .def("import_time_const", &NPETComm::importTimeConstantRaw,
                  "Return the time constant saved in the NPET as a string.")
             .def("read_single_measurement",
                  [](NPETComm &self, const int CHANNEL) {

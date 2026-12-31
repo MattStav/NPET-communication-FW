@@ -1,11 +1,22 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <pybind11/stl/filesystem.h>
 #include "framework/NPET_comm.h"
 #include "framework/helper_func.h"
 #include "git_tag.h"
 #include "manual_data.h"
+#include "cli/meas_reader_CLI.h"
 
 namespace py = pybind11;
+
+///
+/// Convert a channel number from Python to the Channel enum.
+static Channel toChannel(const int CHANNEL) {
+    if (CHANNEL != 1 && CHANNEL != 2) {
+        throw py::value_error("channel must be 1 or 2");
+    }
+    return static_cast<Channel>(CHANNEL);
+}
 
 ///
 /// Python library with bindings for the NPET communication FW.
@@ -14,7 +25,6 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
     m.attr("__version__") = GIT_TAG;
     m.attr("manual_text") = manual_text;
 
-    // TODO: Add documentation to the function itself and all its input arguments
     py::class_<NPETComm>(m, "npet_comm")
             .def(py::init<>())
             .def("open",
@@ -59,15 +69,45 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                         )doc")
             .def("close", &NPETComm::closeCommunication,
                  "Reset the baud rate to default if possible and close the serial communication.")
-            .def("is_connected", &NPETComm::isResponsive)
-            .def("set_fw_ver", &NPETComm::setFWVer)
-            .def("set_frequency", &NPETComm::setFrequency)
-            .def("set_baud_rate", &NPETComm::setBaudRate)
-            .def("generate_pulses", &NPETComm::generatePulses)
-            .def("set_measured_data_format", &NPETComm::setMeasuredDataFormat)
-            .def("export_time_constant", &NPETComm::exportTimeConstantRaw)
-            .def("clear_time_constant", &NPETComm::clearTimeConstant)
-            .def("import_time_constant", &NPETComm::importTimeConstantRaw)
-            .def("read_single_measurement", &NPETComm::readSingleMeasurementRaw)
-            .def("read_measurements", &NPETComm::readBatchMeasurements);
+            .def("is_responsive", &NPETComm::isResponsive, py::arg("end_stream") = false,
+                 "Return True if the NPET responds. Set end_stream to also accept the end of a measurement stream.")
+            .def("set_fw_ver",
+                 [](NPETComm &self, const int VERSION) { self.setFWVer(FWVersion(VERSION)); },
+                 py::arg("version"),
+                 "Set the firmware version: 1 = original, 2 = AD revision, 3 = virtual.")
+            .def("set_frequency", &NPETComm::setFrequency, py::arg("frequency") = 100,
+                 "Set the pulse generation frequency in Hz. Returns True on success.")
+            .def("set_baud_rate", &NPETComm::setBaudRate, py::arg("baud_rate") = DEFAULT_BAUD_RATE,
+                 "Set the baud rate. Do not disconnect the device during the change. Returns True on success.")
+            .def("generate_pulses", &NPETComm::generatePulses, py::arg("num_of_pulses") = 0,
+                 "Generate pulses: -1 for infinite, 0 to stop. Returns True on success.")
+            .def("set_measured_data_format", &NPETComm::setMeasuredDataFormat, py::arg("data_format"),
+                 "Set the measured data format: 0 = binary, 1 = ASCII. Returns True on success.")
+            .def("export_time_constant", &NPETComm::exportTimeConstantRaw, py::arg("constant") = "",
+                 "Save a time constant string (max 28 characters) to the NPET. Returns True on success.")
+            .def("clear_time_constant", &NPETComm::clearTimeConstant,
+                 "Clear the time constant saved in the NPET. Returns True on success.")
+            .def("import_time_constant", &NPETComm::importTimeConstantRaw,
+                 "Return the time constant saved in the NPET as a string.")
+            .def("read_single_measurement",
+                 [](NPETComm &self, const int CHANNEL) {
+                     return self.readSingleMeasurementRaw(toChannel(CHANNEL));
+                 },
+                 py::arg("channel") = 1,
+                 "Return one measurement from channel 1 or 2 as a string, empty if none was read.")
+            .def("read_measurements",
+                 [](NPETComm &self, const int NUM_OF_MEAS, const int CHANNEL,
+                    const std::optional<std::filesystem::path> &save_path) {
+                     if (NUM_OF_MEAS <= 0) {
+                         throw py::value_error("num_of_meas must be positive");
+                     }
+                     self.readBatchMeasurements(MeasContext{
+                         .num_of_meas = NUM_OF_MEAS,
+                         // .monitor_fn = readerCliBasic,
+                         .save_path = save_path,
+                         .channel = toChannel(CHANNEL),
+                     });
+                 },
+                 py::arg("num_of_meas") = 5, py::arg("channel") = 1, py::arg("save_path") = py::none(),
+                 "Read a batch of measurements from channel 1 or 2. They are kept only if save_path (a file) is given.");
 }

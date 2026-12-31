@@ -8,18 +8,19 @@ namespace py = pybind11;
 
 ///
 /// Python library with bindings for the NPET communication FW.
-PYBIND11_MODULE(NPET_comm_FW_lib, m) {
+PYBIND11_MODULE(npet_comm_fw_lib, m) {
     m.doc() = "Python bindings for the NPET communication FW";
     m.attr("__version__") = GIT_TAG;
     m.attr("manual_text") = manual_text;
 
     // TODO: Add documentation to the function itself and all its input arguments
     // TODO: Add a class init method that sets the FW version
-    py::class_<NPETComm>(m, "NPET_comm")
+    py::class_<NPETComm>(m, "npet_comm")
             .def(py::init<>())
-            // .def("open_NPET_communication", &NPETComm::openCommunication) TODO: needs a fix
-            .def("is_NPET_connected", &NPETComm::isResponsive)
-            .def("set_NPET_FW_ver", &NPETComm::setFWVer)
+            // .def("open", &NPETComm::openCommunication) TODO: needs a fix
+            // .def("close", &NPETComm::closeCommunication)
+            .def("is_connected", &NPETComm::isResponsive)
+            .def("set_fw_ver", &NPETComm::setFWVer)
             .def("set_frequency", &NPETComm::setFrequency)
             .def("set_baud_rate", &NPETComm::setBaudRate)
             .def("generate_pulses", &NPETComm::generatePulses)

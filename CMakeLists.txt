@@ -122,19 +122,19 @@ target_compile_definitions(NPET_comm_FW_framework_silent PRIVATE
 
 
 # Compile source code into python package
-pybind11_add_module(NPET_comm_FW_lib
+pybind11_add_module(npet_comm_fw_lib
         src/bindings_to_python.cpp
 )
-target_link_libraries(NPET_comm_FW_lib PRIVATE
+target_link_libraries(npet_comm_fw_lib PRIVATE
         NPET_comm_FW_framework
         pybind11::pybind11
         Python3::Python
 )
-add_dependencies(NPET_comm_FW_lib manual_header git_tag_header license_header)
-target_compile_definitions(NPET_comm_FW_lib PRIVATE PYBIND11_ENABLED)
+add_dependencies(npet_comm_fw_lib manual_header git_tag_header license_header)
+target_compile_definitions(npet_comm_fw_lib PRIVATE PYBIND11_ENABLED)
 if (MINGW)
     # Link the MinGW runtime into the module, so it can be imported without MinGW's DLLs on the search path
-    target_link_options(NPET_comm_FW_lib PRIVATE -static)
+    target_link_options(npet_comm_fw_lib PRIVATE -static)
 endif ()
 
 

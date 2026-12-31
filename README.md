@@ -119,7 +119,7 @@ place the `.pyd` library file within your project directory
 (or add its directory to PYTHONPATH) and import it within your script:
 
 ```
-import NPET_comm_FW_lib
+import npet_comm_fw_lib
 ```
 
 This doesn't require installation via pip.

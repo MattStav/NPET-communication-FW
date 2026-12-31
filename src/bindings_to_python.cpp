@@ -17,7 +17,11 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
     // TODO: Add a class init method that sets the FW version
     py::class_<NPETComm>(m, "npet_comm")
             .def(py::init<>())
-            // .def("open", &NPETComm::openCommunication) TODO: needs a fix
+            .def("open",
+                 [](NPETComm &self, const int COM_PORT, const int BAUD_RATE) {
+                     self.ser.openCommunication(COM_PORT, BAUD_RATE);
+                 },
+                 py::arg("com_port"), py::arg("baud_rate") = DEFAULT_BAUD_RATE)
             // .def("close", &NPETComm::closeCommunication)
             .def("is_connected", &NPETComm::isResponsive)
             .def("set_fw_ver", &NPETComm::setFWVer)

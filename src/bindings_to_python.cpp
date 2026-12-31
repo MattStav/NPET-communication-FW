@@ -57,7 +57,8 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
                         Raises:
                             RuntimeError: If the port cannot be auto-detected or opened, or the NPET does not respond.
                         )doc")
-            // .def("close", &NPETComm::closeCommunication)
+            .def("close", &NPETComm::closeCommunication,
+                 "Reset the baud rate to default if possible and close the serial communication.")
             .def("is_connected", &NPETComm::isResponsive)
             .def("set_fw_ver", &NPETComm::setFWVer)
             .def("set_frequency", &NPETComm::setFrequency)

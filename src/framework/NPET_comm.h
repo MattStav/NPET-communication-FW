@@ -152,9 +152,17 @@ public:
 
     NPETComm &operator=(NPETComm &&) = delete;
 
-    // Destructor
+    /// Destructor
     ~NPETComm() {
-        SPDLOG_DEBUG("NPET comm destructor called, closing communication and resetting baud rate if possible");
+        SPDLOG_DEBUG("NPET comm destructor called");
+        closeCommunication();
+    } // end of destructor
+
+    ///
+    /// Reset the baud rate to default if the NPET is responsive, then close the serial communication.
+    /// Does nothing if the port is not open. Errors are logged, not thrown.
+    void closeCommunication() {
+        SPDLOG_DEBUG("Closing communication and resetting baud rate if possible");
         // Reset to default baud rate
         if (ser.isOpen()) {
             try {
@@ -170,7 +178,7 @@ public:
                 SPDLOG_WARN("Couldn't close the communication: {}", e.what());
             }
         }
-    } // end of destructor
+    } // end of closeCommunication function
 
     ///
     /// Get the time difference between PPS channel and system clock.

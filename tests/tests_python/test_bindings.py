@@ -1,0 +1,111 @@
+import re
+
+import npet_comm_fw_lib as lib
+import pytest
+
+"""Tests for the wrapper layer of the npet_comm_fw_lib Python bindings.
+
+Only what the bindings add is tested: names, arguments, defaults, docstrings, type conversion and
+argument validation. Device behaviour is covered by the C++ tests, so no device is needed.
+"""
+# TODO: Add to CI
+# TODO: Add to coverage
+
+# Method name -> (argument name, default as shown in the signature, or None if required)
+_SIGNATURES = {
+    "open": [("com_port", None), ("baud_rate", "115200")],
+    "connect": [("com_port", "None")],
+    "close": [],
+    "is_responsive": [("end_stream", "False")],
+    "set_fw_ver": [("version", None)],
+    "set_frequency": [("frequency", "100")],
+    "set_baud_rate": [("baud_rate", "115200")],
+    "generate_pulses": [("num_of_pulses", "0")],
+    "set_measured_data_format": [("data_format", None)],
+    "export_time_const": [("constant", "''")],
+    "clear_time_const": [],
+    "import_time_const": [],
+    "read_single_measurement": [("channel", "1")],
+    "read_measurements": [("num_of_meas", "5"), ("channel", "1"), ("save_path", "None")],
+}
+
+
+@pytest.fixture
+def npet():
+    """An instance with no open port."""
+    return lib.npet_comm()
+
+
+@pytest.mark.parametrize("name", ["__version__", "manual_text"])
+def test_module_text_attributes(name):
+    value: str = getattr(lib, name)
+    assert isinstance(value, str) and value
+
+
+def test_exposed_methods():
+    public = {name for name in dir(lib.npet_comm) if not name.startswith("_")}
+    assert public == set(_SIGNATURES)
+
+
+@pytest.mark.parametrize("name", _SIGNATURES)
+def test_signature_and_docstring(name):
+    signature, *text = getattr(lib.npet_comm, name).__doc__.strip().splitlines()
+    assert any(line.strip() for line in text), "missing docstring"
+    for argument, default in _SIGNATURES[name]:
+        # The type annotation differs between pybind11 versions, so it isn't compared
+        ending = "" if default is None else f" = {re.escape(default)}"
+        assert re.search(rf"\b{argument}: [^,=]+?{ending}(, |\) ->)", signature), signature
+
+
+def test_closed_instance(npet):
+    assert npet.is_responsive() is False
+    assert npet.is_responsive(end_stream=True) is False
+    assert npet.close() is None
+
+
+@pytest.mark.parametrize("version", [1, 2, 3])
+def test_fw_version_is_converted_from_int(npet, version):
+    assert npet.set_fw_ver(version=version) is None
+
+
+@pytest.mark.parametrize("version", [0, 4])
+def test_invalid_fw_version(npet, version):
+    with pytest.raises(ValueError):
+        npet.set_fw_ver(version)
+
+
+@pytest.mark.parametrize("channel", [0, 3, 257])  # 257 would wrap to 1 if cast without a check
+@pytest.mark.parametrize("method", ["read_single_measurement", "read_measurements"])
+def test_invalid_channel(npet, method, channel):
+    with pytest.raises(ValueError, match="channel"):
+        getattr(npet, method)(channel=channel)
+
+
+@pytest.mark.parametrize("count", [0, -1])
+def test_invalid_num_of_meas(npet, count):
+    with pytest.raises(ValueError, match="num_of_meas"):
+        npet.read_measurements(num_of_meas=count)
+
+
+@pytest.mark.parametrize("path", [
+    "", "folder/", "a<b.txt", "a>b.txt", "run:1.txt", 'a"b.txt', "a|b.txt", "run?.txt", "*.txt",
+])
+def test_invalid_save_path(npet, path):
+    with pytest.raises(ValueError, match="save_path"):
+        npet.read_measurements(save_path=path)
+
+
+@pytest.mark.parametrize("method, args", [
+    ("open", ()),
+    ("open", ("8",)),
+    ("connect", ("8",)),
+    ("set_fw_ver", ("1",)),
+    ("set_frequency", ("100",)),
+    ("set_measured_data_format", ()),
+    ("export_time_const", (5,)),
+    ("read_single_measurement", (1.5,)),
+    ("read_measurements", (5, 1, 5)),
+])
+def test_wrong_argument_types(npet, method, args):
+    with pytest.raises(TypeError):
+        getattr(npet, method)(*args)

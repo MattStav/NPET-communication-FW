@@ -41,6 +41,25 @@ TEST_F(CloseResetsBaudRateTest, DestructorResetsBaudRateTo115200) {
     EXPECT_EQ(VM_BAUD_AFTER, 115200);
 }
 
+// A separate suite, so closing the client doesn't affect the connection used by other tests.
+class CloseCommunicationTest : public FrameworkWorkflowFixture {
+};
+
+// closeCommunication() does the same as the destructor, but the object stays usable afterwards.
+TEST_F(CloseCommunicationTest, ResetsBaudRateClosesPortAndAllowsReopening) {
+    ASSERT_TRUE(client->setBaudRate(230400));
+
+    client->closeCommunication();
+
+    EXPECT_FALSE(client->ser.isOpen());
+    EXPECT_EQ(vm->ser.getBaudRate(), 115200);
+    EXPECT_FALSE(client->isResponsive());
+    EXPECT_NO_THROW(client->closeCommunication()); // Closing twice is harmless
+
+    client->ser.openCommunication(CLIENT_COM_PORT, BAUD_RATE);
+    EXPECT_TRUE(client->isResponsive());
+}
+
 // The VM answers "?" with "Firmware none - offline", which detectFWVer() recognizes as the
 // Virtual NPET firmware.
 TEST_F(FrameworkWorkflowFixture, DetectFWVerSetsVirtualVersion) {

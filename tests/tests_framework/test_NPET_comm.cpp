@@ -41,6 +41,13 @@ TEST_F(NPETCommFixture, IsResponsiveReturnsFalseWhenPortIsNotOpen) {
 }
 
 
+TEST_F(NPETCommFixture, CloseCommunicationDoesNothingWhenPortIsNotOpen) {
+    EXPECT_NO_THROW(comm.closeCommunication());
+    EXPECT_NO_THROW(comm.closeCommunication());
+    EXPECT_FALSE(comm.ser.isOpen());
+}
+
+
 class SetFirmwareVersionTest : public NPETCommFixture,
                                public ::testing::WithParamInterface<FirmwareVersionTestParams> {
 };

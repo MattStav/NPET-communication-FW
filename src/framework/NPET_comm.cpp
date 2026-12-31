@@ -14,6 +14,10 @@
 
 
 bool NPETComm::isResponsive(const bool END_STREAM) {
+    if (!ser.isOpen()) {
+        SPDLOG_WARN("Serial port is not open, cannot check NPET responsiveness");
+        return false;
+    }
     SPDLOG_DEBUG("Checking if NPET is responsive");
     const std::string RESPONSE = ser.exchangeComm("c");
     // The NPET responds with "c0" to the "c" command.

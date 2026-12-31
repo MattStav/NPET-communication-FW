@@ -106,8 +106,14 @@ When building from the terminal, follow these steps:
 
 ## Importing the FW Python library
 __WARNING: The Python library is currently not maintained!__
-__WARNING: The Python library is compiled for MinGW Python!__
-Make sure to use the MinGW Python interpreter when importing the library in your Python script.
+
+The library is built for the Python interpreter CMake finds during the configuration.
+When configuring from an MSYS2 MinGW terminal, this is the MSYS2 Python.
+Elsewhere (e.g. PowerShell), CMake may pick another installed Python.
+To choose the interpreter, add this arg to the configuration:
+- `-DPython3_EXECUTABLE=[path to python.exe]`
+
+The MinGW runtime is linked into the library, so its DLLs don't need to be on the DLL search path.
 To import the built Python library in your Python script,
 place the `.pyd` library file within your project directory
 (or add its directory to PYTHONPATH) and import it within your script:

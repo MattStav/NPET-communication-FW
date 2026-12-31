@@ -22,7 +22,8 @@ find_package(spdlog CONFIG REQUIRED)
 set(Boost_USE_STATIC_LIBS ON)
 find_package(Boost CONFIG REQUIRED COMPONENTS system)
 find_path(RANG_INCLUDE_DIRS "rang.hpp") # Rang is header-only, so we just need to find the include directory
-# HAS to use MSYS2 Python!!! READ README.md for installation instructions
+# In an MSYS2 shell, prefer the MSYS2 Python. Elsewhere, CMake may find another installation,
+# which the Python library is then built for. Override with -DPython3_EXECUTABLE
 if (DEFINED ENV{MINGW_PREFIX})
     set(Python3_ROOT_DIR "$ENV{MINGW_PREFIX}")
 endif ()
@@ -131,6 +132,10 @@ target_link_libraries(NPET_comm_FW_lib PRIVATE
 )
 add_dependencies(NPET_comm_FW_lib manual_header git_tag_header license_header)
 target_compile_definitions(NPET_comm_FW_lib PRIVATE PYBIND11_ENABLED)
+if (MINGW)
+    # Link the MinGW runtime into the module, so it can be imported without MinGW's DLLs on the search path
+    target_link_options(NPET_comm_FW_lib PRIVATE -static)
+endif ()
 
 
 # Compile source code into CLI executable

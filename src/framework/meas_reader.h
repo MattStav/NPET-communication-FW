@@ -4,6 +4,7 @@
 #include <mutex>
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <optional>
 
@@ -61,7 +62,7 @@ class MeasReader {
     /// @param time_const Time correction constant imported from NPET
     void dataProcessor(const MeasContext &meas_set, const Measurement &time_const);
 
-    void dataSaver(const std::filesystem::path &save_path);
+    void dataSaver(std::ofstream &output_file);
 
     ///
     /// Read measurements from NPET.

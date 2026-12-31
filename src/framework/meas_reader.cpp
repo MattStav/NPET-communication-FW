@@ -158,18 +158,8 @@ std::optional<Measurement> MeasReader::grabMeasFromProcessor(std::queue<Measurem
 } // end of grab_measurement_from_processor function
 
 
-void MeasReader::dataSaver(const std::filesystem::path &save_path) {
-    std::ofstream output_file;
+void MeasReader::dataSaver(std::ofstream &output_file) {
     SPDLOG_DEBUG("Data saver thread started");
-
-    SPDLOG_DEBUG("Saving measurements to: {}", save_path.string());
-    output_file.open(save_path);
-    if (!output_file.is_open()) {
-        // If the file cannot be opened, stop the program and show an error message
-        stop_sign.store(true, std::memory_order_relaxed);
-        SPDLOG_ERROR("failed to open output file: {}", save_path.string());
-        throw std::runtime_error("failed to generate output file");
-    }
     while (true) {
         // Data saver never exits early, so no data is ever lost
         std::optional<Measurement> meas = grabMeasFromProcessor(for_saver_q_);
@@ -178,9 +168,7 @@ void MeasReader::dataSaver(const std::filesystem::path &save_path) {
         }
         output_file << meas.value().intp << " " << std::fixed << float128ToString(meas.value().fracp) << '\n';
     } // end of while loop
-    if (output_file.is_open()) {
-        output_file.close(); // redundant, but good practice
-    }
+    output_file.close(); // redundant, but good practice
     SPDLOG_DEBUG("Data saver thread stopped");
 } // end of data_saver function
 
@@ -192,6 +180,16 @@ void MeasReader::main(const MeasContext &meas_set) {
     const Measurement TIME_CONST = npet_.importTimeConstant();
     assert(TIME_CONST.meas_num == -1);
     SPDLOG_DEBUG("Time constant imported from NPET: {}", TIME_CONST.toString());
+    // Open the output file before any thread starts, so a failure reaches the caller as an exception
+    std::ofstream output_file;
+    if (meas_set.save_path) {
+        SPDLOG_DEBUG("Saving measurements to: {}", meas_set.save_path->string());
+        output_file.open(*meas_set.save_path);
+        if (!output_file.is_open()) {
+            SPDLOG_ERROR("failed to open output file: {}", meas_set.save_path->string());
+            throw std::runtime_error("failed to generate output file");
+        }
+    }
     // Counts still-running worker threads, so key_watcher can tell when every other worker has truly finished
     std::atomic workers_remaining{0};
     workers_remaining.fetch_add(1, std::memory_order_relaxed);
@@ -207,8 +205,8 @@ void MeasReader::main(const MeasContext &meas_set) {
     std::jthread saver;
     if (meas_set.save_path) {
         workers_remaining.fetch_add(1, std::memory_order_relaxed);
-        saver = std::jthread([this, &workers_remaining, path = *meas_set.save_path] {
-            dataSaver(path);
+        saver = std::jthread([this, &workers_remaining, &output_file] {
+            dataSaver(output_file);
             workers_remaining.fetch_sub(1, std::memory_order_relaxed);
         });
     }

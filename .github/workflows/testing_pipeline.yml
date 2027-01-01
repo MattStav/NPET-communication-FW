@@ -31,6 +31,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history and tags, so that git describe can set the module's __version__
+          fetch-depth: 0
 
       - name: Set up MSYS2
         uses: msys2/setup-msys2@v2
@@ -48,6 +51,7 @@ jobs:
             mingw-w64-ucrt-x86_64-boost
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-python-pytest
             mingw-w64-ucrt-x86_64-libxml2
             mingw-w64-ucrt-x86_64-libxslt
             mingw-w64-ucrt-x86_64-python-lxml
@@ -83,11 +87,15 @@ jobs:
           cmake --build build \
             --target NPET_comm_FW_framework_tests \
             --target NPET_comm_FW_vm_tests \
+            --target npet_comm_fw_lib \
             --parallel
 
       - name: Test
         working-directory: build
         run: ctest --output-on-failure --parallel 4
+
+      - name: Test Python bindings
+        run: PYTHONPATH=build python -m pytest tests/tests_python -v
 
       - name: Install gcovr
         run: |

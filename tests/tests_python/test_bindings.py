@@ -42,15 +42,15 @@ _SIGNATURES: dict[str, list[tuple[str, str | None]]] = {
 
 
 @pytest.fixture
-def npet() -> lib.npet_comm:
+def npet() -> lib.NPETComm:
     """An instance with no open port."""
-    return lib.npet_comm()
+    return lib.NPETComm()
 
 
 @pytest.fixture
 def ensure_com_pair() -> None:
     """Skip the test if the virtual COM port pair cannot be opened."""
-    ends: list[lib.npet_comm] = [lib.npet_comm(), lib.npet_comm()]
+    ends: list[lib.NPETComm] = [lib.NPETComm(), lib.NPETComm()]
     try:
         for end, port in zip(ends, (VM_COM_PORT, CLIENT_COM_PORT)):
             end.open(port)
@@ -84,13 +84,13 @@ def test_module_text_attributes(name) -> None:
 
 
 def test_exposed_methods() -> None:
-    public: set[str] = {name for name in dir(lib.npet_comm) if not name.startswith("_")}
+    public: set[str] = {name for name in dir(lib.NPETComm) if not name.startswith("_")}
     assert public == set(_SIGNATURES)
 
 
 @pytest.mark.parametrize("name", _SIGNATURES)
 def test_signature_and_docstring(name) -> None:
-    signature, *text = getattr(lib.npet_comm, name).__doc__.strip().splitlines()
+    signature, *text = getattr(lib.NPETComm, name).__doc__.strip().splitlines()
     assert any(line.strip() for line in text), "missing docstring"
     for argument, default in _SIGNATURES[name]:
         # The type annotation differs between pybind11 versions, so it isn't compared
@@ -100,43 +100,43 @@ def test_signature_and_docstring(name) -> None:
         )
 
 
-def test_closed_instance(npet: lib.npet_comm) -> None:
+def test_closed_instance(npet: lib.NPETComm) -> None:
     assert npet.is_responsive() is False
     assert npet.is_responsive(end_stream=True) is False
     assert npet.close() is True
 
 
 def test_close_reports_failure_when_device_is_silent(ensure_com_pair: None) -> None:
-    silent_device = lib.npet_comm()
+    silent_device = lib.NPETComm()
     silent_device.open(VM_COM_PORT)
-    npet = lib.npet_comm()
+    npet = lib.NPETComm()
     npet.open(CLIENT_COM_PORT)
     assert npet.close() is False
 
 
 def test_connect_to_missing_port() -> None:
     with pytest.raises(RuntimeError):
-        lib.npet_comm.connect(com_port=9999)
+        lib.NPETComm.connect(com_port=9999)
 
 
 def test_connect_cannot_auto_detect_port(ensure_com_pair: None) -> None:
     with pytest.raises(RuntimeError, match="auto-detect"):
-        lib.npet_comm.connect()
+        lib.NPETComm.connect()
 
 
 def test_connect_to_silent_port(ensure_com_pair: None) -> None:
-    silent_device = lib.npet_comm()
+    silent_device = lib.NPETComm()
     silent_device.open(VM_COM_PORT)
     with pytest.raises(RuntimeError, match="did not respond"):
-        lib.npet_comm.connect(CLIENT_COM_PORT)
+        lib.NPETComm.connect(CLIENT_COM_PORT)
     silent_device.close()
 
 
-def test_connect(virtual_npet: lib.npet_comm) -> None:
+def test_connect(virtual_npet: lib.NPETComm) -> None:
     deadline = time.monotonic() + 10
     while True:
         try:
-            npet = lib.npet_comm.connect(CLIENT_COM_PORT)
+            npet = lib.NPETComm.connect(CLIENT_COM_PORT)
             break
         except RuntimeError:  # The virtual machine may still be starting
             if time.monotonic() > deadline:
@@ -146,25 +146,25 @@ def test_connect(virtual_npet: lib.npet_comm) -> None:
 
 
 @pytest.mark.parametrize("version", [1, 2, 3])
-def test_fw_version_is_converted_from_int(npet: lib.npet_comm, version) -> None:
+def test_fw_version_is_converted_from_int(npet: lib.NPETComm, version) -> None:
     assert npet.set_fw_ver(version=version) is None
 
 
 @pytest.mark.parametrize("version", [0, 4])
-def test_invalid_fw_version(npet: lib.npet_comm, version) -> None:
+def test_invalid_fw_version(npet: lib.NPETComm, version) -> None:
     with pytest.raises(ValueError):
         npet.set_fw_ver(version)
 
 
 @pytest.mark.parametrize("channel", [0, 3, 257])
 @pytest.mark.parametrize("method", ["read_single_measurement", "read_measurements"])
-def test_invalid_channel(npet: lib.npet_comm, method, channel) -> None:
+def test_invalid_channel(npet: lib.NPETComm, method, channel) -> None:
     with pytest.raises(ValueError, match="channel"):
         getattr(npet, method)(channel=channel)
 
 
 @pytest.mark.parametrize("count", [0, -1])
-def test_invalid_num_of_meas(npet: lib.npet_comm, count) -> None:
+def test_invalid_num_of_meas(npet: lib.NPETComm, count) -> None:
     with pytest.raises(ValueError, match="num_of_meas"):
         npet.read_measurements(num_of_meas=count)
 
@@ -183,7 +183,7 @@ def test_invalid_num_of_meas(npet: lib.npet_comm, count) -> None:
         "*.txt",
     ],
 )
-def test_invalid_save_path(npet: lib.npet_comm, path) -> None:
+def test_invalid_save_path(npet: lib.NPETComm, path) -> None:
     with pytest.raises(ValueError, match="save_path"):
         npet.read_measurements(save_path=path)
 
@@ -202,6 +202,6 @@ def test_invalid_save_path(npet: lib.npet_comm, path) -> None:
         ("read_measurements", (5, 1, 5)),
     ],
 )
-def test_wrong_argument_types(npet: lib.npet_comm, method, args) -> None:
+def test_wrong_argument_types(npet: lib.NPETComm, method, args) -> None:
     with pytest.raises(TypeError):
         getattr(npet, method)(*args)

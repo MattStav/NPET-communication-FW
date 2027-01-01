@@ -1,4 +1,7 @@
 import re
+import subprocess
+import time
+from pathlib import Path
 
 import npet_comm_fw_lib as lib
 import pytest
@@ -7,7 +10,12 @@ import pytest
 
 Only what the bindings add is tested: names, arguments, defaults, docstrings, type conversion and
 argument validation. Device behaviour is covered by the C++ tests, so no device is needed.
+The connect tests use the com0com pair of the C++ workflow tests and are skipped without it.
 """
+
+# Same pair as in tests_framework_workflow/test_workflow_fixture.h
+VM_COM_PORT = 8
+CLIENT_COM_PORT = 9
 
 # Method name -> (argument name, default as shown in the signature, or None if required)
 _SIGNATURES = {
@@ -32,6 +40,35 @@ _SIGNATURES = {
 def npet():
     """An instance with no open port."""
     return lib.npet_comm()
+
+
+@pytest.fixture
+def com_pair():
+    """Skip the test if the virtual COM port pair cannot be opened."""
+    ends = [lib.npet_comm(), lib.npet_comm()]
+    try:
+        for end, port in zip(ends, (VM_COM_PORT, CLIENT_COM_PORT)):
+            end.open(port)
+    except RuntimeError as error:
+        pytest.skip(f"No COM{VM_COM_PORT}/COM{CLIENT_COM_PORT} pair: {error}")
+    finally:
+        for end in ends:
+            end.close()
+
+
+@pytest.fixture
+def virtual_npet(com_pair):
+    """Run the virtual machine of the CLI on the other end of the pair."""
+    cli = Path(lib.__file__).parent / "NPET_comm_FW_CLI.exe"
+    if not cli.is_file():
+        pytest.skip("NPET_comm_FW_CLI is not built")
+    process = subprocess.Popen(
+        [cli, "virtual", "--com-port", str(VM_COM_PORT)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    yield
+    process.kill()
+    process.wait()
 
 
 @pytest.mark.parametrize("name", ["__version__", "manual_text"])
@@ -59,6 +96,37 @@ def test_closed_instance(npet):
     assert npet.is_responsive() is False
     assert npet.is_responsive(end_stream=True) is False
     assert npet.close() is None
+
+
+def test_connect_to_missing_port():
+    with pytest.raises(RuntimeError):
+        lib.npet_comm.connect(com_port=9999)
+
+
+def test_connect_cannot_auto_detect_port(com_pair):
+    with pytest.raises(RuntimeError, match="auto-detect"):
+        lib.npet_comm.connect()
+
+
+def test_connect_to_silent_port(com_pair):
+    silent_device = lib.npet_comm()
+    silent_device.open(VM_COM_PORT)
+    with pytest.raises(RuntimeError, match="did not respond"):
+        lib.npet_comm.connect(CLIENT_COM_PORT)
+    silent_device.close()
+
+
+def test_connect(virtual_npet):
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            npet = lib.npet_comm.connect(CLIENT_COM_PORT)
+            break
+        except RuntimeError:  # The virtual machine may still be starting
+            if time.monotonic() > deadline:
+                raise
+    assert npet.is_responsive()
+    npet.close()
 
 
 @pytest.mark.parametrize("version", [1, 2, 3])

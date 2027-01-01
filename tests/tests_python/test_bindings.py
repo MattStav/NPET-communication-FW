@@ -8,7 +8,6 @@ import pytest
 Only what the bindings add is tested: names, arguments, defaults, docstrings, type conversion and
 argument validation. Device behaviour is covered by the C++ tests, so no device is needed.
 """
-# TODO: Add to coverage
 
 # Method name -> (argument name, default as shown in the signature, or None if required)
 _SIGNATURES = {

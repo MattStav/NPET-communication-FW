@@ -71,6 +71,15 @@ if(BUILD_WORKFLOW_TESTS)
 endif()
 
 
+# Tests for the Python bindings, run by ctest along with the C++ tests
+add_test(NAME NPET_comm_FW_python_tests
+        COMMAND ${Python3_EXECUTABLE} -m pytest ${CMAKE_CURRENT_SOURCE_DIR}/tests_python -v
+)
+set_tests_properties(NPET_comm_FW_python_tests PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_BINARY_DIR}"
+)
+
+
 option(ENABLE_COVERAGE "Enable coverage reporting" OFF)
 if(ENABLE_COVERAGE)
     function(enable_coverage target)
@@ -86,6 +95,7 @@ if(ENABLE_COVERAGE)
     enable_coverage(NPET_comm_FW_framework_tests)
     enable_coverage(NPET_comm_FW_framework_silent)
     enable_coverage(NPET_comm_FW_vm_tests)
+    enable_coverage(npet_comm_fw_lib)
     if(BUILD_WORKFLOW_TESTS)
         enable_coverage(NPET_comm_FW_workflow_tests)
     endif()

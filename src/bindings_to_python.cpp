@@ -24,7 +24,7 @@ PYBIND11_MODULE(npet_comm_fw_lib, m) {
     m.attr("__version__") = GIT_TAG;
     m.attr("manual_text") = manual_text;
 
-    py::class_<NPETComm>(m, "npet_comm")
+    py::class_<NPETComm>(m, "NPETComm", R"doc(Serial connection to NPET device.)doc")
             .def(py::init<>())
             .def("open",
                  [](NPETComm &self, const int COM_PORT, const int BAUD_RATE) {

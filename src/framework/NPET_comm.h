@@ -155,13 +155,13 @@ public:
     /// Destructor
     ~NPETComm() {
         SPDLOG_DEBUG("NPET comm destructor called");
-        closeCommunication();
+        (void) closeCommunication();
     } // end of destructor
 
     ///
     /// Reset the baud rate to default if the NPET is responsive, then close the serial communication.
     /// Does nothing if the port is not open. Errors are logged, not thrown.
-    void closeCommunication() {
+    [[nodiscard]] bool closeCommunication() {
         SPDLOG_DEBUG("Closing communication and resetting baud rate if possible");
         // Reset to default baud rate
         if (ser.isOpen()) {
@@ -171,13 +171,16 @@ public:
                 }
             } catch (const std::exception &e) {
                 SPDLOG_WARN("Couldn't reset the baud rate while closing: {}", e.what());
+                return false;
             }
             try {
                 ser.closeCommunication();
             } catch (const std::exception &e) {
                 SPDLOG_WARN("Couldn't close the communication: {}", e.what());
+                return false;
             }
         }
+        return true;
     } // end of closeCommunication function
 
     ///

@@ -84,6 +84,9 @@ public:
         SPDLOG_INFO(COMM_CLOSE);
         Cli::echo(std::string(COMM_CLOSE), fg::blue, style::bold);
         Cli::echo("Baud rate will be reset to " + std::to_string(DEFAULT_BAUD_RATE) + " and COM port will be closed");
+        if (!closeCommunication()) {
+            Cli::err("Failed to properly close the NPET communication framework");
+        }
     } // end of destructor
 };
 

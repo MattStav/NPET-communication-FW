@@ -41,9 +41,10 @@ TEST_F(NPETCommFixture, IsResponsiveReturnsFalseWhenPortIsNotOpen) {
 }
 
 
-TEST_F(NPETCommFixture, CloseCommunicationDoesNothingWhenPortIsNotOpen) {
-    EXPECT_NO_THROW(comm.closeCommunication());
-    EXPECT_NO_THROW(comm.closeCommunication());
+// Having nothing to close is not a failure, so no error gets reported to the caller.
+TEST_F(NPETCommFixture, CloseCommunicationSucceedsWhenPortIsNotOpen) {
+    EXPECT_TRUE(comm.closeCommunication());
+    EXPECT_TRUE(comm.closeCommunication());
     EXPECT_FALSE(comm.ser.isOpen());
 }
 

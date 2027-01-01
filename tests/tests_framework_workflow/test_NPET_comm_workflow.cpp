@@ -49,21 +49,22 @@ class CloseCommunicationTest : public FrameworkWorkflowFixture {
 TEST_F(CloseCommunicationTest, ResetsBaudRateClosesPortAndAllowsReopening) {
     ASSERT_TRUE(client->setBaudRate(230400));
 
-    client->closeCommunication();
+    EXPECT_TRUE(client->closeCommunication());
 
     EXPECT_FALSE(client->ser.isOpen());
     EXPECT_EQ(vm->ser.getBaudRate(), 115200);
     EXPECT_FALSE(client->isResponsive());
-    EXPECT_NO_THROW(client->closeCommunication()); // Closing twice is harmless
+    EXPECT_TRUE(client->closeCommunication()); // Closing twice is harmless
 
     client->ser.openCommunication(CLIENT_COM_PORT, BAUD_RATE);
     EXPECT_TRUE(client->isResponsive());
 }
 
 // A device that stops answering makes the responsiveness check inside closeCommunication() time
-// out. The error must be swallowed (the destructor relies on that) and the port closed anyway.
+// out. The error must not be thrown (the destructor relies on that), but reported through the
+// return value, so the caller can tell the user. The port must be closed anyway.
 // A bare Serial stands in for the device here, as a VirtualMachine would always answer.
-TEST(CloseCommunicationUnresponsiveTest, ClosesPortWithoutThrowingWhenDeviceIsSilent) {
+TEST(CloseCommunicationUnresponsiveTest, ReportsFailureAndClosesPortWhenDeviceIsSilent) {
     Serial silent_device;
     NPETComm npet;
     try {
@@ -73,7 +74,9 @@ TEST(CloseCommunicationUnresponsiveTest, ClosesPortWithoutThrowingWhenDeviceIsSi
         GTEST_SKIP() << "Could not open COM" << VM_COM_PORT << "/COM" << CLIENT_COM_PORT << ": " << e.what();
     }
 
-    EXPECT_NO_THROW(npet.closeCommunication());
+    bool closed_properly = true;
+    EXPECT_NO_THROW(closed_properly = npet.closeCommunication());
+    EXPECT_FALSE(closed_properly);
     EXPECT_FALSE(npet.ser.isOpen());
 
     // Only the responsiveness check was sent, no baud rate change was attempted

@@ -103,7 +103,15 @@ def test_signature_and_docstring(name) -> None:
 def test_closed_instance(npet: lib.npet_comm) -> None:
     assert npet.is_responsive() is False
     assert npet.is_responsive(end_stream=True) is False
-    assert npet.close() is None
+    assert npet.close() is True
+
+
+def test_close_reports_failure_when_device_is_silent(ensure_com_pair: None) -> None:
+    silent_device = lib.npet_comm()
+    silent_device.open(VM_COM_PORT)
+    npet = lib.npet_comm()
+    npet.open(CLIENT_COM_PORT)
+    assert npet.close() is False
 
 
 def test_connect_to_missing_port() -> None:

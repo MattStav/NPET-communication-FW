@@ -7,7 +7,21 @@ ensure that it behaves as expected under various conditions.
 The tests are built using the Google Test framework and
 can be run using the CMake build system.
 
-Set `-DBUILD_WORKFLOW_TESTS=ON` in the CMake configuration to enable coverage.
+### Coverage
+The `generate_coverage.ps1` script in the repository root generates the coverage report.
+It only collects the results: it does not build or run the tests.
+
+1. Install gcovr: `python -m pipx install gcovr`
+2. Configure the project in the `cmake-build-debug-w-coverage` directory
+   with `-DENABLE_COVERAGE=ON`.
+3. Build the project and run the tests.
+4. Run the script from PowerShell: 
+``` shell
+.\generate_coverage.ps1
+```
+
+The report is written to `coverage_html/index.html`.
+Set `-DBUILD_WORKFLOW_TESTS=ON` in the configuration to include the workflow tests in the coverage.
 
 ### Workflow Tests
 The workflow tests are designed to test the end-to-end functionality of the FW.

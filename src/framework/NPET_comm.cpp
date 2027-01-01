@@ -30,6 +30,30 @@ bool NPETComm::isResponsive(const bool END_STREAM) {
 } // end of isResponsive function
 
 
+bool NPETComm::closeCommunication() {
+    SPDLOG_DEBUG("Closing communication and resetting baud rate if possible");
+    bool success = true;
+    // Reset to default baud rate
+    if (ser.isOpen()) {
+        try {
+            if (isResponsive()) {
+                (void) setBaudRate(DEFAULT_BAUD_RATE);
+            }
+        } catch (const std::exception &e) {
+            SPDLOG_WARN("Couldn't reset the baud rate while closing: {}", e.what());
+            success = false;
+        }
+        try {
+            ser.closeCommunication();
+        } catch (const std::exception &e) {
+            SPDLOG_WARN("Couldn't close the communication: {}", e.what());
+            success = false;
+        }
+    }
+    return success;
+} // end of closeCommunication function
+
+
 void NPETComm::setFWVer(const FWVersion NEW_FW_VERSION) {
     SPDLOG_DEBUG("Setting NPET firmware version to {}", NEW_FW_VERSION.getDescription());
     fw_version_ = FWVersion(NEW_FW_VERSION);

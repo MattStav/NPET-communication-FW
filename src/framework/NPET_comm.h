@@ -161,28 +161,7 @@ public:
     ///
     /// Reset the baud rate to default if the NPET is responsive, then close the serial communication.
     /// Does nothing if the port is not open. Errors are logged, not thrown.
-    [[nodiscard]] bool closeCommunication() {
-        SPDLOG_DEBUG("Closing communication and resetting baud rate if possible");
-        bool success = true;
-        // Reset to default baud rate
-        if (ser.isOpen()) {
-            try {
-                if (isResponsive()) {
-                    (void) setBaudRate(DEFAULT_BAUD_RATE);
-                }
-            } catch (const std::exception &e) {
-                SPDLOG_WARN("Couldn't reset the baud rate while closing: {}", e.what());
-                success = false;
-            }
-            try {
-                ser.closeCommunication();
-            } catch (const std::exception &e) {
-                SPDLOG_WARN("Couldn't close the communication: {}", e.what());
-                success = false;
-            }
-        }
-        return success;
-    } // end of closeCommunication function
+    [[nodiscard]] bool closeCommunication();
 
     ///
     /// Get the time difference between PPS channel and system clock.

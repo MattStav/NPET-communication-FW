@@ -189,7 +189,7 @@ void VirtualMachine::deviceLoop() {
         while (!ret.empty() && (ret.back() == '\n' || ret.back() == '\r')) {
             ret.pop_back();
         }
-        SPDLOG_INFO("Received raw command: '{}'", ret);
+        SPDLOG_INFO("Received raw command: '{:?}'", ret);
         if (ret.empty()) {
             continue;
         }

@@ -60,6 +60,27 @@ TEST_F(CloseCommunicationTest, ResetsBaudRateClosesPortAndAllowsReopening) {
     EXPECT_TRUE(client->isResponsive());
 }
 
+// A device that stops answering makes the responsiveness check inside closeCommunication() time
+// out. The error must be swallowed (the destructor relies on that) and the port closed anyway.
+// A bare Serial stands in for the device here, as a VirtualMachine would always answer.
+TEST(CloseCommunicationUnresponsiveTest, ClosesPortWithoutThrowingWhenDeviceIsSilent) {
+    Serial silent_device;
+    NPETComm npet;
+    try {
+        silent_device.openCommunication(VM_COM_PORT, BAUD_RATE);
+        npet.ser.openCommunication(CLIENT_COM_PORT, BAUD_RATE);
+    } catch (const std::exception &e) {
+        GTEST_SKIP() << "Could not open COM" << VM_COM_PORT << "/COM" << CLIENT_COM_PORT << ": " << e.what();
+    }
+
+    EXPECT_NO_THROW(npet.closeCommunication());
+    EXPECT_FALSE(npet.ser.isOpen());
+
+    // Only the responsiveness check was sent, no baud rate change was attempted
+    const std::vector<char> RECEIVED = silent_device.readWithTimeout();
+    EXPECT_EQ(std::string(RECEIVED.begin(), RECEIVED.end()), "c\r\n");
+}
+
 // The VM answers "?" with "Firmware none - offline", which detectFWVer() recognizes as the
 // Virtual NPET firmware.
 TEST_F(FrameworkWorkflowFixture, DetectFWVerSetsVirtualVersion) {

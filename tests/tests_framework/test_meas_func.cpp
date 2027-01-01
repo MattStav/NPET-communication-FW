@@ -216,12 +216,12 @@ class EncodeDecodeRoundTripTest : public testing::TestWithParam<EncodeDecodeRoun
 };
 
 TEST_P(EncodeDecodeRoundTripTest, DecodesBackToRequestedTime) {
-    const auto &p = GetParam();
-    const Measurement INPUT{.meas_num = p.meas_num, .intp = p.seconds, .fracp = p.fracp};
-    const auto BYTES = encodeMeasurementSet(INPUT, p.multiplier);
-    const Measurement RESULT = decodeMeasurementSet(BYTES, p.multiplier);
-    EXPECT_EQ(RESULT.meas_num, p.meas_num);
-    const double EXPECTED_TOTAL = static_cast<double>(p.seconds) + static_cast<double>(p.fracp);
+    const auto &[meas_num, seconds, fracp, multiplier] = GetParam();
+    const Measurement INPUT{.meas_num = meas_num, .intp = seconds, .fracp = fracp};
+    const auto BYTES = encodeMeasurementSet(INPUT, multiplier);
+    const Measurement RESULT = decodeMeasurementSet(BYTES, multiplier);
+    EXPECT_EQ(RESULT.meas_num, meas_num);
+    const double EXPECTED_TOTAL = static_cast<double>(seconds) + static_cast<double>(fracp);
     const double ACTUAL_TOTAL = static_cast<double>(RESULT.intp) + static_cast<double>(RESULT.fracp);
     // The wire format's finest step is ~152.588 fs (1e-8 / 2^16 s); allow a bit of slack for rounding at both
     // encode and decode. Comparing the combined total (rather than intp/fracp separately) sidesteps cases where

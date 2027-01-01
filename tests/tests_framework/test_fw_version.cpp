@@ -80,13 +80,13 @@ class EqualityTest : public testing::TestWithParam<EqualityParams> {
 };
 
 TEST_P(EqualityTest, OperatorEqualsMatchesExpected) {
-    const auto &[a, b, expected_equal] = GetParam();
-    EXPECT_EQ(FWVersion(a) == FWVersion(b), expected_equal);
+    const auto &[A, B, EXPECTED_EQUAL] = GetParam();
+    EXPECT_EQ(FWVersion(A) == FWVersion(B), EXPECTED_EQUAL);
 }
 
 TEST_P(EqualityTest, OperatorNotEqualsIsInverseOfEquals) {
-    const auto &[a, b, expected_equal] = GetParam();
-    EXPECT_EQ(FWVersion(a) != FWVersion(b), !expected_equal);
+    const auto &[A, B, EXPECTED_EQUAL] = GetParam();
+    EXPECT_EQ(FWVersion(A) != FWVersion(B), !EXPECTED_EQUAL);
 }
 
 INSTANTIATE_TEST_SUITE_P(

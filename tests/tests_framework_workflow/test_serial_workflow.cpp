@@ -115,6 +115,19 @@ TEST_F(SerialCommunicationWorkflow, CancelPendingOperationInterruptsBlockingRead
         OperationCancelledError);
 }
 
+// purgePort must discard data that has arrived but wasn't read yet, and leave the port usable.
+TEST_F(SerialCommunicationWorkflow, PurgePortDiscardsUnreadData) {
+    side_a.writeToSerial("stale");
+    // Give the data time to arrive, otherwise there would be nothing to purge yet
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+    side_b.purgePort();
+    side_a.writeToSerial("fresh");
+
+    const std::vector<char> RECEIVED = side_b.readWithTimeout(ReadMode::UNTIL_NEWLINE, std::chrono::milliseconds(500));
+    EXPECT_EQ(std::string(RECEIVED.begin(), RECEIVED.end()), "fresh\r\n");
+}
+
 // A read that has nothing to receive fires timeout
 TEST_F(SerialCommunicationWorkflow, ReadWithTimeoutThrowsCommTimeoutErrorWhenNoDataArrives) {
     EXPECT_THROW(
